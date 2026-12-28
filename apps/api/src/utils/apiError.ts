@@ -32,4 +32,7 @@ export class ApiError extends Error {
   static conflict(message = "Resource already exists") {
     return new ApiError(409, "CONFLICT", message);
   }
+  static serviceUnavailable(message = "Service temporarily unavailable") {
+    return new ApiError(503, "SERVICE_UNAVAILABLE", message);
+  }
 }
