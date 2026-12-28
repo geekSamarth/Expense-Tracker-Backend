@@ -1,36 +1,34 @@
-# Expense Tracker API
+# Expense Tracker
 
-A full-stack expense tracking application built with **TypeScript**, **Node.js**, **Express**, and **MongoDB**. Users can sign up, log in, create custom categories, track their expenses, and view spending summaries by category and by month.
+A full-stack expense tracking application built with **TypeScript** in a **pnpm monorepo**: an Express API, a React web app, and a shared package that keeps the two in sync.
 
 ---
 
-## ✨ Features
+## ✨ Features (planned)
 
-- 🔐 User authentication (signup/login) with JWT
-- 🏷️ Create, update, and delete custom expense categories
-- 💸 Add, edit, delete, and filter expenses
-- 📊 Spending summaries (total per month, total per category) via MongoDB aggregation
+- 🔐 User authentication (signup / login)
+- 🏷️ Create, update and delete custom expense categories
+- 💸 Add, edit, delete and filter expenses
+- 📊 Spending summaries (per month and per category)
 - 🛡️ Production-ready security (Helmet, CORS, input validation)
-- 📝 Structured logging (Pino for production, Morgan for development)
-- 🧱 Layered architecture (routes → validation → controller → service → repository → model)
+- 📝 Structured logging with Pino
 - 📱 PWA-ready frontend (installable on mobile)
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Layer | Technology |
-|---|---|
-| Language | TypeScript |
-| Runtime | Node.js |
-| Framework | Express |
-| Database | MongoDB (Mongoose) |
-| Auth | JWT, bcrypt |
-| Validation | Zod |
-| Logging | Pino (prod), Morgan (dev) |
-| Security | Helmet, CORS |
-| Package Manager | pnpm |
-| Dev Runner | tsx + nodemon |
+| Layer        | Technology                                       |
+| ------------ | ------------------------------------------------ |
+| Language     | TypeScript (strict)                              |
+| Monorepo     | pnpm workspaces                                  |
+| Backend      | Node.js, Express 5                               |
+| Frontend     | React 19, Vite                                   |
+| Validation   | Zod (shared between frontend and backend)        |
+| Logging      | Pino, pino-http                                  |
+| Security     | Helmet, CORS                                     |
+| Build        | tsdown (API), Vite (web)                         |
+| Code quality | ESLint, Prettier, Husky, lint-staged, commitlint |
 
 ---
 
@@ -38,164 +36,133 @@ A full-stack expense tracking application built with **TypeScript**, **Node.js**
 
 ```
 expense-tracker/
-├── src/
-│   ├── config/          # App configuration (env, constants)
-│   ├── db/              # MongoDB connection setup
-│   ├── controllers/     # Request handlers (HTTP layer)
-│   ├── services/        # Business logic
-│   ├── repository/      # Database queries (Mongoose calls)
-│   ├── models/          # Mongoose schemas & TypeScript 
-│   ├── routes/          # API route definitions
-│   ├── middlewares/     # Auth guard, error handler, etc.
-│   ├── validations/     # Zod request-body schemas
-│   ├── utils/           # Logger, ApiError, ApiResponse, asyncHandler
-│   ├── app.ts           # Express app setup (middleware, routes)
-│   └── index.ts         # Server entry point
-├── dist/                # Compiled JS output (generated, not committed)
-├── .env                 # Environment variables (not committed)
-|── pnpm-lock.yaml
-├── .env.example         # Sample environment variables
-├── tsconfig.json
-├── package.json
-└── README.md
+├── apps/
+│   ├── api/                  # Express backend
+│   │   └── src/
+│   │       ├── config/       # env validation, logger
+│   │       ├── middlewares/  # error handler, not-found, (auth later)
+│   │       ├── routes/       # route definitions, mounted at /api/v1
+│   │       ├── utils/        # ApiError, sendSuccess
+│   │       ├── app.ts        # Express app setup
+│   │       └── index.ts      # server entry point + graceful shutdown
+│   └── web/                  # React frontend (Vite)
+├── packages/
+│   └── shared/               # types and Zod schemas used by BOTH apps
+├── eslint.config.js          # one lint config for the whole repo
+├── tsconfig.base.json        # strict settings every package extends
+└── pnpm-workspace.yaml
 ```
 
 ---
 
 ## ⚙️ Prerequisites
 
-Before you begin, make sure you have installed:
-
-- **Node.js** (v18 or higher) — [Download](https://nodejs.org/)
-- **pnpm** (v8 or higher)
-  ```bash
-  npm install -g pnpm
-  ```
-- **MongoDB** — either a local instance or a free [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster
+- **Node.js** 22 or newer (see `.nvmrc`)
+- **pnpm** 9 or newer: `npm install -g pnpm`
+- **Docker Desktop**, for the local PostgreSQL database
 
 ---
 
 ## 🚀 Getting Started
 
-### 1. Clone the repository
-
 ```bash
-git clone https://github.com/<your-username>/expense-tracker.git
-cd expense-tracker
-```
-
-### 2. Install dependencies
-
-```bash
+# 1. Install all dependencies (for every package)
 pnpm install
+
+# 2. Create the API's env file
+cp apps/api/.env.example apps/api/.env
+
+# 3. Start the local PostgreSQL database (Docker Desktop must be running)
+pnpm db:up
+
+# 4. Start the API and the web app together
+pnpm dev
 ```
 
-### 3. Set up environment variables
+- Web app: http://localhost:5173
+- API: http://localhost:5000/api/v1/health
 
-Copy the example env file and fill in your own values:
-
-```bash
-cp .env.example .env
-```
-
-Update `.env` with your values:
-
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_secret_key
-JWT_EXPIRY=7d
-CORS_ORIGIN=http://localhost:5173
-NODE_ENV=development
-```
-
-### 4. Run the app in development mode
-
-```bash
-pnpm run dev
-```
-
-The server will start on `http://localhost:5000` (or whatever `PORT` you set), auto-restarting on file changes.
-
-### 5. Build for production
-
-```bash
-pnpm run build
-pnpm run start
-```
-
-- `pnpm run build` compiles TypeScript into plain JavaScript inside `dist/`
-- `pnpm run start` runs the compiled production build
+In development, the web app forwards `/api` requests to the API (see `apps/web/vite.config.ts`), so no CORS setup is needed locally.
 
 ---
 
-## 📜 Available Scripts
+## 📜 Scripts (run from the repo root)
 
-| Command | Description |
-|---|---|
-| `pnpm run dev` | Run the app in development mode with auto-reload |
-| `pnpm run build` | Compile TypeScript to JavaScript (`dist/`) |
-| `pnpm run start` | Run the compiled production build |
+| Command          | Description                                  |
+| ---------------- | -------------------------------------------- |
+| `pnpm dev`       | Run the API and web app in watch mode        |
+| `pnpm build`     | Build every package for production           |
+| `pnpm typecheck` | Type-check every package                     |
+| `pnpm lint`      | Lint the whole repo (`pnpm lint:fix` to fix) |
+| `pnpm format`    | Format the whole repo with Prettier          |
 
----
-
-## 🔑 Environment Variables
-
-| Variable | Description |
-|---|---|
-| `PORT` | Port the server runs on |
-| `MONGO_URI` | MongoDB connection string |
-| `JWT_SECRET` | Secret key used to sign JWT tokens |
-| `JWT_EXPIRY` | JWT token expiry duration (e.g. `7d`) |
-| `CORS_ORIGIN` | Allowed frontend origin for CORS |
-| `NODE_ENV` | `development` or `production` |
+Run a script in one package with `--filter`, for example `pnpm --filter @expense/api start`.
 
 ---
 
-## 📡 API Overview
+## 🔑 Environment Variables (`apps/api/.env`)
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/v1/auth/signup` | Register a new user |
-| POST | `/api/v1/auth/login` | Log in and receive a token |
-| GET | `/api/v1/categories` | Get all categories for logged-in user |
-| POST | `/api/v1/categories` | Create a new category |
-| PUT | `/api/v1/categories/:id` | Update a category |
-| DELETE | `/api/v1/categories/:id` | Delete a category |
-| GET | `/api/v1/expenses` | Get all expenses (supports category filter) |
-| POST | `/api/v1/expenses` | Add a new expense |
-| PUT | `/api/v1/expenses/:id` | Update an expense |
-| DELETE | `/api/v1/expenses/:id` | Delete an expense |
-| GET | `/api/v1/expenses/summary` | Get total spent (monthly & per category) |
+| Variable              | Description                                   | Default       |
+| --------------------- | --------------------------------------------- | ------------- |
+| `PORT`                | Port the API runs on                          | `5000`        |
+| `NODE_ENV`            | `development`, `test` or `production`         | `development` |
+| `LOG_LEVEL`           | `fatal` / `error` / `warn` / `info` / `debug` | `info`        |
+| `ALLOWED_CORS_ORIGIN` | Frontend origin allowed by CORS               | (required)    |
+| `DATABASE_URL`        | PostgreSQL connection URL                     | (required)    |
 
-> Full endpoint documentation with request/response examples coming soon.
+The API validates these on startup with Zod and refuses to start if any are invalid.
+
+### Database variables (root `.env`, optional)
+
+`docker-compose.dev.yml` reads `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` and `POSTGRES_PORT` from a root `.env` file (see the root `.env.example`). Without them it uses `postgres` / `postgres` / `expense_tracker` / `5432`. If you change them, update `DATABASE_URL` in `apps/api/.env` to match.
+
+| Command        | Description                                 |
+| -------------- | ------------------------------------------- |
+| `pnpm db:up`   | Start PostgreSQL and wait until it is ready |
+| `pnpm db:down` | Stop PostgreSQL (data is kept)              |
+| `pnpm db:logs` | Follow the database logs                    |
+| `pnpm db:psql` | Open a SQL shell in the database            |
 
 ---
 
-## 🧪 Testing the API
+## 📡 API Response Format
 
-You can test endpoints using [Postman](https://www.postman.com/) or [Thunder Client](https://www.thunderclient.com/) (VS Code extension). Import the base URL as `http://localhost:5000/api/v1`.
+Every endpoint returns the same shape, defined in `packages/shared/src/api.ts`:
+
+```jsonc
+// success
+{ "ok": true, "data": { ... } }
+
+// failure
+{ "ok": false, "error": { "code": "VALIDATION_ERROR", "message": "Invalid input", "fieldErrors": { "email": ["Enter a valid email"] } } }
+```
+
+---
+
+## 🧹 Commit Conventions
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:` ...), enforced by commitlint. Before each commit, lint-staged runs ESLint and Prettier on the staged files.
 
 ---
 
 ## 🗺️ Roadmap
 
-- Complete auth flow (signup/login/JWT middleware)
-- Category CRUD
-- Expense CRUD
-- Monthly & category-wise aggregation summary
-- Frontend (React) integration
-- Chart visualization for spending
-- PWA support (installable on mobile)
-- Deployment (backend: Render/Railway, frontend: Vercel/Netlify)
+- [x] Monorepo boilerplate (API, web, shared package, tooling)
+- [ ] Database setup
+- [ ] Auth flow (signup / login / logout / auth middleware)
+- [ ] Category CRUD
+- [ ] Expense CRUD
+- [ ] Monthly and category-wise summaries
+- [ ] Charts for spending
+- [ ] PWA support
+- [ ] Tests and CI
+- [ ] Deployment
 
 ---
 
 ## 📄 License
 
-This project is licensed under the ISC License.
-
----
+ISC
 
 ## 🙋 Author
 
