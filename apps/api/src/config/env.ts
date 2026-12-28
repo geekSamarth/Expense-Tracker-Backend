@@ -10,6 +10,11 @@ const envSchema = z.object({
     .enum(["fatal", "error", "warn", "info", "debug", "trace"])
     .default("info"),
   ALLOWED_CORS_ORIGIN: z.url(),
+  // Must be a postgres:// or postgresql:// URL
+  DATABASE_URL: z.url({
+    protocol: /^postgres(ql)?$/,
+    error: "DATABASE_URL must be a postgresql:// connection URL",
+  }),
 });
 
 export type Env = z.infer<typeof envSchema>;

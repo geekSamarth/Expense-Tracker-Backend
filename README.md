@@ -59,6 +59,7 @@ expense-tracker/
 
 - **Node.js** 22 or newer (see `.nvmrc`)
 - **pnpm** 9 or newer: `npm install -g pnpm`
+- **Docker Desktop**, for the local PostgreSQL database
 
 ---
 
@@ -71,7 +72,10 @@ pnpm install
 # 2. Create the API's env file
 cp apps/api/.env.example apps/api/.env
 
-# 3. Start the API and the web app together
+# 3. Start the local PostgreSQL database (Docker Desktop must be running)
+pnpm db:up
+
+# 4. Start the API and the web app together
 pnpm dev
 ```
 
@@ -104,8 +108,20 @@ Run a script in one package with `--filter`, for example `pnpm --filter @expense
 | `NODE_ENV`            | `development`, `test` or `production`         | `development` |
 | `LOG_LEVEL`           | `fatal` / `error` / `warn` / `info` / `debug` | `info`        |
 | `ALLOWED_CORS_ORIGIN` | Frontend origin allowed by CORS               | (required)    |
+| `DATABASE_URL`        | PostgreSQL connection URL                     | (required)    |
 
 The API validates these on startup with Zod and refuses to start if any are invalid.
+
+### Database variables (root `.env`, optional)
+
+`docker-compose.dev.yml` reads `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` and `POSTGRES_PORT` from a root `.env` file (see the root `.env.example`). Without them it uses `postgres` / `postgres` / `expense_tracker` / `5432`. If you change them, update `DATABASE_URL` in `apps/api/.env` to match.
+
+| Command        | Description                                 |
+| -------------- | ------------------------------------------- |
+| `pnpm db:up`   | Start PostgreSQL and wait until it is ready |
+| `pnpm db:down` | Stop PostgreSQL (data is kept)              |
+| `pnpm db:logs` | Follow the database logs                    |
+| `pnpm db:psql` | Open a SQL shell in the database            |
 
 ---
 

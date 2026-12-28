@@ -1,0 +1,33 @@
+# Local development database. Start it with: pnpm db:up
+#
+# Values below are safe defaults for local development only.
+# To change them, set POSTGRES_* variables in a root .env file.
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: expense-tracker-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-expense_tracker}
+    ports:
+      # 127.0.0.1 = only this computer can connect, not other devices on your network
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Postgres 18+ stores data under /var/lib/postgresql/<version>,
+      # so the volume is mounted one level up (not at .../data).
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-expense_tracker}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:

@@ -15,6 +15,10 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "db:up": "docker compose -f docker-compose.dev.yml up -d --wait",
+    "db:down": "docker compose -f docker-compose.dev.yml down",
+    "db:logs": "docker compose -f docker-compose.dev.yml logs -f postgres",
+    "db:psql": "docker compose -f docker-compose.dev.yml exec postgres psql -U postgres -d expense_tracker",
     "prepare": "husky"
   },
   "lint-staged": {
